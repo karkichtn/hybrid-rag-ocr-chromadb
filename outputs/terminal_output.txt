@@ -1,0 +1,54 @@
+====================================================================================
+STEP 0: RUN INFO & IMAGE-BASED PDF CHECK
+====================================================================================
+File: enterprise_ai_rag_guide.pdf | Pages: 12 | Embedded text chars: 0
+Embedding Model: sentence-transformers/all-MiniLM-L6-v2 | Vector DB: ChromaDB
+
+[STEP 1] Load & Extract Text from Image-Based PDF (PyTesseract OCR)...
+  -> OCR complete across 12 pages (12693 raw characters extracted).
+
+[STEP 2] Clean OCR Output & Filter Strictly to PDF Core Topics...
+  -> Removed 37 noise/off-topic lines.
+  -> Cleaned text size: 11228 chars | Topics retained (5):
+     - Hybrid RAG and Evaluation
+     - OCR and Document Ingestion
+     - Semantic Chunking
+     - Sentence Transformer Embeddings
+     - Vector Databases and ChromaDB
+
+[STEP 3] Semantic Chunking (SentenceTransformer cosine breakpoints)...
+  -> Created 22 semantic chunks (avg length: 509.9 chars).
+  -> Sample Chunk [0]: (chunk_001, Page 1, OCR and Document Ingestion)
+     Optical Character Recognition (OCR) in Enterprise RAG Modern enterprise knowledge bases frequently store critical information inside scanned contracts, invoices...
+
+[STEP 4] Generating SentenceTransformer Embeddings (all-MiniLM-L6-v2)...
+[STEP 5] Storing Chunks & Embeddings in ChromaDB Vector Store...
+  -> Embedding shape: (22, 384) (384-dim normalized vectors)
+  -> ChromaDB PersistentClient collection 'hybrid_rag_collection' count: 22
+
+[STEP 6] Hybrid Search Retrieval (ChromaDB Dense + BM25Okapi Sparse + RRF)...
+[STEP 7] Grounded Answer Generation...
+
+Query: How does PyTesseract extract text from image-based PDFs?
+Top-3 Hybrid Chunks (STEP 6): [('chunk_001', 'p.1', 0.0328), ('chunk_002', 'p.1', 0.0323), ('chunk_003', 'p.2', 0.0313)]
+Answer (STEP 7): PyTesseract, a Python wrapper around Google's Tesseract OCR engine, uses LSTM-based sequence recognition to decode text lines from high-resolution page images. [Page 1 | OCR and Document Ingestion] Unlike native digital PDFs that embed selectable Unicode character streams, image-based PDFs store each page solely as a rasterized bitmap image. [Page 1 | OCR and Document Ingestion] Optical Character Recognition (OCR) bridges this gap by converting pixel-level glyph patterns into machine-readable text. [Page 1 | OCR and Document Ingestion]
+
+Query: Why does Semantic Chunking use cosine similarity breakpoints?
+Top-3 Hybrid Chunks (STEP 6): [('chunk_006', 'p.3', 0.0325), ('chunk_007', 'p.3', 0.0315), ('chunk_012', 'p.6', 0.0308)]
+Answer (STEP 7): - Consecutive cosine similarity identifies semantic shift points. [Page 3 | Semantic Chunking] Semantic chunking overcomes this limitation by grouping sentences according to meaning rather than arbitrary character counts. [Page 3 | Semantic Chunking] - Normalize embeddings (normalize_embeddings=True) for fast cosine scoring. [Page 6 | Sentence Transformer Embeddings]
+
+Query: How does Hybrid Search combine ChromaDB and BM25 using RRF?
+Top-3 Hybrid Chunks (STEP 6): [('chunk_017', 'p.10', 0.0328), ('chunk_018', 'p.10', 0.0323), ('chunk_014', 'p.8', 0.0313)]
+Answer (STEP 7): RRF requires no brittle score normalization between cosine similarity and unbounded BM25 scores, consistently outperforming either individual retriever across diverse enterprise queries. [Page 10 | Hybrid RAG and Evaluation] Dense search captures semantic intent, while BM25 rewards exact keyword overlap and inverse document frequency. [Page 10 | Hybrid RAG and Evaluation] Hybrid Search RAG: Dense + Sparse BM25 Hybrid Search RAG unifies two complementary retrieval paradigms: dense vector search (via ChromaDB and Sentence Transformers) and sparse lexical search (via BM25Okapi). [Page 10 | Hybrid RAG and Evaluation]
+
+[STEP 8] Evaluation Tables (Naive RAG vs Required Hybrid RAG - 5 Methods) & RUN...
+
+Method             | Precision@3  | Recall@3     | MRR          | NDCG@3       | Faithfulness
+---------------------------------------------------------------------------------------------
+Dense (ChromaDB)   | 0.8333       | 0.9375       | 1.0000       | 0.8750       | 0.8462      
+Sparse (BM25)      | 0.6667       | 0.8750       | 1.0000       | 0.7423       | 0.8037      
+Hybrid (RRF)       | 0.7917       | 0.9375       | 1.0000       | 0.8380       | 0.8528      
+
+====================================================================================
+PIPELINE COMPLETED SUCCESSFULLY
+====================================================================================
