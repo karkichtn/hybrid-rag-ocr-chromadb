@@ -34,3 +34,5 @@ python run_all.py
 ```
 
 Outputs (terminal log, terminal screenshots, `.docx` and `.pdf` reports) are saved to `outputs/`.
+
+- **Google Drive Output Report:** https://docs.google.com/document/d/15xbjLTBESgUZMEh8C2H83Cg02gmf9e7z/edit?usp=drivesdk&ouid=108696656115091884958&rtpof=true&sd=true
